@@ -44,13 +44,23 @@ node_pools = {
     volume_type     = "performance"
     security_groups = ["default"]
   }
+  # Optional GPU pools, keyed by GPU type (pool name gpu-<key>, underscores become hyphens).
+  # Omit or leave empty for no GPU pools.
   gpu = {
-    enabled         = false
-    count           = 1
-    flavour         = "p36v-100-gpu"
-    volume_size     = 200
-    volume_type     = "performance"
-    security_groups = ["default"]
+    rtx_a4000 = {
+      count           = 1
+      flavour         = "p36v-100-gpu"
+      volume_size     = 200
+      volume_type     = "performance"
+      security_groups = ["default"]
+    }
+    h200 = {
+      count           = 1
+      flavour         = "a90v-900-4xh200nvl"
+      volume_size     = 500
+      volume_type     = "performance"
+      security_groups = ["default"]
+    }
   }
 }
 

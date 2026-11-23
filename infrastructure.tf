@@ -88,28 +88,32 @@ module "infrastructure" {
     volume_size     = var.node_pools.gateway.volume_size
     roles           = ["worker"]
     network_id      = module.network_gateway.id
-    }], var.node_pools.gpu.enabled ? [{
-    name    = "gpu"
-    flavour = var.node_pools.gpu.flavour
-    count   = var.node_pools.gpu.count
-    labels = {
-      "node.ssc-spc.gc.ca/use"     = "general"
-      "node.ssc-spc.gc.ca/purpose" = "gpu"
-    }
-    taints = [
-      {
-        key    = "node.ssc-spc.gc.ca/purpose"
-        value  = "gpu"
-        effect = "NoSchedule"
+    }], [
+    # One pool per node_pools.gpu entry, all with the same labels, taint and GPU
+    # cloud-init. Tell GPU types apart with NFD's nvidia.com/gpu.product label.
+    for key, pool in var.node_pools.gpu : {
+      name    = "gpu-${replace(key, "_", "-")}"
+      flavour = pool.flavour
+      count   = pool.count
+      labels = {
+        "node.ssc-spc.gc.ca/use"     = "general"
+        "node.ssc-spc.gc.ca/purpose" = "gpu"
       }
-    ]
-    security_groups = var.node_pools.gpu.security_groups
-    volume_type     = var.node_pools.gpu.volume_type
-    volume_size     = var.node_pools.gpu.volume_size
-    roles           = ["worker"]
-    network_id      = module.network_general.id
-    gpu             = true
-  }] : [])
+      taints = [
+        {
+          key    = "node.ssc-spc.gc.ca/purpose"
+          value  = "gpu"
+          effect = "NoSchedule"
+        }
+      ]
+      security_groups = pool.security_groups
+      volume_type     = pool.volume_type
+      volume_size     = pool.volume_size
+      roles           = ["worker"]
+      network_id      = module.network_general.id
+      gpu             = true
+    }
+  ])
 }
 
 # Provides a Rancher v2 Cluster Role Template Binding resource.

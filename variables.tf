@@ -137,21 +137,23 @@ variable "node_pools" {
       volume_type     = optional(string, "performance")
       security_groups = optional(list(string), ["default"])
     }), {})
-    gpu = optional(object({
-      enabled         = optional(bool, false)
+    # GPU pools, keyed by GPU type. Each key becomes a pool named gpu-<key>, with
+    # underscores turned into hyphens (rtx_a4000 -> gpu-rtx-a4000). Empty means no GPU
+    # pools and no GPU Operator.
+    gpu = optional(map(object({
       count           = optional(number, 1)
-      flavour         = optional(string, "p36v-100-gpu")
+      flavour         = string
       volume_size     = optional(number, 200) # vLLM images and caches need far more than 60 GB
       volume_type     = optional(string, "performance")
       security_groups = optional(list(string), ["default"])
-    }), {})
+    })), {})
   })
   default  = {}
   nullable = false
 
   validation {
     condition = var.node_pools.system.count >= 1 && alltrue([
-      for pool in values(var.node_pools) :
+      for pool in concat([var.node_pools.system, var.node_pools.general, var.node_pools.gateway], values(var.node_pools.gpu)) :
       pool.count >= 0 && floor(pool.count) == pool.count
     ])
     error_message = "Node counts must be non-negative integers, with at least one system node."
@@ -159,10 +161,16 @@ variable "node_pools" {
 
   validation {
     condition = alltrue([
-      for pool in values(var.node_pools) :
+      for pool in concat([var.node_pools.system, var.node_pools.general, var.node_pools.gateway], values(var.node_pools.gpu)) :
       pool.volume_size > 0 && floor(pool.volume_size) == pool.volume_size
     ])
     error_message = "Node boot volume sizes must be positive integers in GiB."
+  }
+  validation {
+    condition = alltrue([
+      for key in keys(var.node_pools.gpu) : can(regex("^[a-z0-9]([a-z0-9_]{0,14}[a-z0-9])?$", key))
+    ])
+    error_message = "GPU pool keys must be 1-16 lowercase letters, digits or underscores, starting and ending with a letter or digit (for example h200 or rtx_a4000)."
   }
 }
 

@@ -31,13 +31,8 @@ run "preserve_defaults" {
   }
 
   assert {
-    condition     = var.node_pools.gpu.enabled == false
-    error_message = "The GPU pool must be disabled by default."
-  }
-
-  assert {
-    condition     = !contains(keys(module.infrastructure.machine_pools), "gpu")
-    error_message = "No GPU machine pool may be planned unless it is enabled."
+    condition     = length(var.node_pools.gpu) == 0 && length(module.infrastructure.machine_pools) == 3
+    error_message = "No GPU pool may be planned by default."
   }
 
   assert {
@@ -86,29 +81,44 @@ run "override_environment_settings" {
   }
 }
 
-run "enable_gpu_pool" {
+run "enable_gpu_pools" {
   command = plan
-
   variables {
     node_pools = {
       gpu = {
-        enabled = true
-        count   = 2
+        rtx_a4000 = { flavour = "p36v-100-gpu", count = 2 }
+        h200      = { flavour = "a90v-900-4xh200nvl", volume_size = 500 }
       }
     }
   }
-
   assert {
-    condition     = module.infrastructure.machine_pools["gpu"].gpu && module.infrastructure.machine_pools["gpu"].count == 2
-    error_message = "Enabling the GPU pool must plan a two-node pool named gpu that uses the GPU cloud-init."
+    condition = (
+      module.infrastructure.machine_pools["gpu-rtx-a4000"].gpu &&
+      module.infrastructure.machine_pools["gpu-rtx-a4000"].count == 2 &&
+      module.infrastructure.machine_pools["gpu-h200"].gpu &&
+      module.infrastructure.machine_pools["gpu-h200"].count == 1
+    )
+    error_message = "Each GPU map entry must plan a pool named gpu-<key> (underscores as hyphens) that uses the GPU cloud-init."
   }
-
   assert {
-    condition     = length(module.infrastructure.machine_pools) == 4
-    error_message = "Enabling the GPU pool must keep the system, general and gateway pools."
+    condition     = length(module.infrastructure.machine_pools) == 5
+    error_message = "GPU pools must be added alongside the system, general and gateway pools."
   }
 }
-
+run "reject_invalid_gpu_pool_key" {
+  command = plan
+  variables {
+    node_pools = { gpu = { "H200-nvl" = { flavour = "a90v-900-4xh200nvl" } } }
+  }
+  expect_failures = [var.node_pools]
+}
+run "reject_fractional_gpu_count" {
+  command = plan
+  variables {
+    node_pools = { gpu = { h200 = { flavour = "a90v-900-4xh200nvl", count = 0.5 } } }
+  }
+  expect_failures = [var.node_pools]
+}
 run "reject_missing_system_node" {
   command = plan
 

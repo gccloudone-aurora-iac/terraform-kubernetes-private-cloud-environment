@@ -21,8 +21,10 @@ cut automatically on merge to `main` from the release label applied to the pull 
 
 ### Added
 
-- Optional GPU pool (`node_pools.gpu.enabled`, default flavour `p36v-100-gpu`, 200 GB disk),
-  tainted `node.ssc-spc.gc.ca/purpose=gpu:NoSchedule`, using the GPU cloud-init.
+- Optional GPU pools: `node_pools.gpu` is a map keyed by GPU type, one pool per entry named
+  `gpu-<key>` (underscores become hyphens, e.g. `rtx_a4000` → `gpu-rtx-a4000`). `flavour` is
+  required; disk defaults to 200 GB. Every GPU pool is tainted
+  `node.ssc-spc.gc.ca/purpose=gpu:NoSchedule` and uses the GPU cloud-init.
 - NVIDIA GPU Operator, replacing the device plugin. Installed only when a GPU pool exists;
   version set by `gpu_operator_version` (default `v26.7.2`).
 - `nvidia_driver_version` (default `620.70.06-1`): pins the NVIDIA driver on GPU nodes.
