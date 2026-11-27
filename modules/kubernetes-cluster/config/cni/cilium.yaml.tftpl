@@ -21,6 +21,11 @@ rke2-cilium:
   # itself, so chaining is not needed and eBPF host routing can switch on.
   cni:
     chainingMode: none
+  # Keep socket-level load balancing to the host namespace only, so it does not bypass
+  # Istio ambient's in-pod traffic redirection (required by Cilium's Istio integration
+  # guide when kube-proxy replacement is on). Pods still get eBPF Service load balancing.
+  socketLB:
+    hostNamespaceOnly: true
   # Bandwidth manager (EDT-based fair queuing per pod) with BBR congestion control:
   # steadier throughput and lower latency under load. BBR needs kernel 5.18+.
   bandwidthManager:
