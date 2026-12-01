@@ -179,20 +179,34 @@ variable "node_pools" {
 ##################
 
 variable "cluster_cidr" {
-  description = "Pod network CIDRs. Choose non-overlapping ranges before deployment; changing an existing cluster is disruptive."
+  description = "Pod network CIDRs. Must not overlap the Service CIDRs, node subnets or networks on the router; changing an existing cluster requires a rebuild."
   type        = list(string)
-  default     = ["192.168.0.0/16"]
+  default     = ["172.16.0.0/16"]
 
   validation {
     condition     = length(var.cluster_cidr) > 0 && alltrue([for cidr in var.cluster_cidr : can(cidrhost(cidr, 0))])
     error_message = "Pod network CIDRs must be a non-empty list of valid CIDR ranges."
   }
+  # Two IPv4 ranges overlap when their network addresses match at the shorter prefix length.
+  validation {
+    # Invalid CIDRs are left to the format check above.
+    condition = alltrue(flatten([
+      for pod in var.cluster_cidr : [
+        for other in concat(var.service_cidr, flatten([for zone in values(var.network_prefixes) : zone.prefixes_v4])) :
+        !(can(cidrhost(pod, 0)) && can(cidrhost(other, 0))) ? true : (
+          cidrhost(format("%s/%d", cidrhost(pod, 0), min(tonumber(split("/", pod)[1]), tonumber(split("/", other)[1]))), 0) !=
+          cidrhost(format("%s/%d", cidrhost(other, 0), min(tonumber(split("/", pod)[1]), tonumber(split("/", other)[1]))), 0)
+        )
+      ]
+    ]))
+    error_message = "Pod network CIDRs must not overlap the Service CIDRs or the node subnets in network_prefixes."
+  }
 }
 
 variable "service_cidr" {
-  description = "Service network CIDRs. Choose non-overlapping ranges before deployment; changing an existing cluster is disruptive."
+  description = "Service network CIDRs. Must not overlap the pod CIDRs; changing an existing cluster requires a rebuild."
   type        = list(string)
-  default     = ["172.16.0.0/20"]
+  default     = ["172.17.0.0/16"]
 
   validation {
     condition     = length(var.service_cidr) > 0 && alltrue([for cidr in var.service_cidr : can(cidrhost(cidr, 0))])

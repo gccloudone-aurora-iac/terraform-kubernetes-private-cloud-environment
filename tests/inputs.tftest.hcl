@@ -39,12 +39,28 @@ run "preserve_defaults" {
     condition = (
       var.availability_zone == null &&
       var.image_name == "debian-13-trixie" &&
-      var.cluster_cidr == tolist(["192.168.0.0/16"]) &&
-      var.service_cidr == tolist(["172.16.0.0/20"]) &&
+      var.cluster_cidr == tolist(["172.16.0.0/16"]) &&
+      var.service_cidr == tolist(["172.17.0.0/16"]) &&
       var.global_registry_auth_secret == "gcsa"
     )
     error_message = "New root inputs must preserve the previous submodule defaults."
   }
+}
+
+run "reject_overlapping_pod_cidr" {
+  command = plan
+  variables {
+    cluster_cidr = ["10.0.0.0/16"]
+  }
+  expect_failures = [var.cluster_cidr]
+}
+
+run "reject_pod_cidr_overlapping_services" {
+  command = plan
+  variables {
+    cluster_cidr = ["172.17.0.0/16"]
+  }
+  expect_failures = [var.cluster_cidr]
 }
 
 run "override_environment_settings" {

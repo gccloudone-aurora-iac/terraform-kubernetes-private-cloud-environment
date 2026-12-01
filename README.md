@@ -23,8 +23,8 @@ that exist in your environment:
 ```hcl
 availability_zone           = "your-openstack-zone"
 image_name                  = "debian-13-trixie"
-cluster_cidr                = ["192.168.0.0/16"]
-service_cidr                = ["172.16.0.0/20"]
+cluster_cidr                = ["172.16.0.0/16"]
+service_cidr                = ["172.17.0.0/16"]
 global_registry_auth_secret = "gcsa"
 
 node_pools = {
@@ -110,7 +110,7 @@ router interfaces before creating nodes.
 | <a name="input_application_credential_secret"></a> [application\_credential\_secret](#input\_application\_credential\_secret) | Application Credential Secret used by Rancher to provision on OpenStack. | `string` | n/a | yes |
 | <a name="input_auth_url"></a> [auth\_url](#input\_auth\_url) | OpenStack Authentication URL. | `string` | n/a | yes |
 | <a name="input_availability_zone"></a> [availability\_zone](#input\_availability\_zone) | OpenStack availability zone for the nodes. Null preserves the existing region-name fallback. | `string` | `null` | no |
-| <a name="input_cluster_cidr"></a> [cluster\_cidr](#input\_cluster\_cidr) | Pod network CIDRs. Choose non-overlapping ranges before deployment; changing an existing cluster is disruptive. | `list(string)` | <pre>[<br/>  "192.168.0.0/16"<br/>]</pre> | no |
+| <a name="input_cluster_cidr"></a> [cluster\_cidr](#input\_cluster\_cidr) | Pod network CIDRs. Must not overlap the Service CIDRs, node subnets or networks on the router; changing an existing cluster requires a rebuild. | `list(string)` | <pre>[<br/>  "172.16.0.0/16"<br/>]</pre> | no |
 | <a name="input_cluster_operators"></a> [cluster\_operators](#input\_cluster\_operators) | A list of Rancher user IDs to indicate the operators of the cluster. | `list(string)` | n/a | yes |
 | <a name="input_dns_nameservers"></a> [dns\_nameservers](#input\_dns\_nameservers) | A list of DNS servers to advertise to clients on the network. | `list(string)` | n/a | yes |
 | <a name="input_domain_id"></a> [domain\_id](#input\_domain\_id) | Domain ID of the OpenStack tenant where to deploy the cluster. | `string` | n/a | yes |
@@ -128,7 +128,7 @@ router interfaces before creating nodes.
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | Project ID of the OpenStack project where to deploy the cluster. | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | OpenStack region where to deploy the cluster. | `string` | n/a | yes |
 | <a name="input_router_name"></a> [router\_name](#input\_router\_name) | The name of the pre-existing OpenStack router to attach. | `string` | n/a | yes |
-| <a name="input_service_cidr"></a> [service\_cidr](#input\_service\_cidr) | Service network CIDRs. Choose non-overlapping ranges before deployment; changing an existing cluster is disruptive. | `list(string)` | <pre>[<br/>  "172.16.0.0/20"<br/>]</pre> | no |
+| <a name="input_service_cidr"></a> [service\_cidr](#input\_service\_cidr) | Service network CIDRs. Must not overlap the pod CIDRs; changing an existing cluster requires a rebuild. | `list(string)` | <pre>[<br/>  "172.17.0.0/16"<br/>]</pre> | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags to assign to the OpenStack resources. | `map(string)` | `{}` | no |
 
 ## 📤 Outputs

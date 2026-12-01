@@ -64,8 +64,8 @@ node_pools = {
   }
 }
 
-cluster_cidr    = ["192.168.0.0/16"]
-service_cidr    = ["172.16.0.0/20"]
+cluster_cidr    = ["172.16.0.0/16"]
+service_cidr    = ["172.17.0.0/16"]
 dns_nameservers = ["192.0.2.53"]
 router_name     = "your-router"
 

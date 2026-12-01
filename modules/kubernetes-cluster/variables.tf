@@ -135,14 +135,14 @@ variable "cluster_cidr" {
   description = "CIDR of the cluster."
 
   type    = list(string)
-  default = ["192.168.0.0/16"]
+  default = ["172.16.0.0/16"]
 }
 
 variable "service_cidr" {
   description = "Cluster service CIDRs."
 
   type    = list(string)
-  default = ["172.16.0.0/20"]
+  default = ["172.17.0.0/16"]
 }
 
 variable "control_pool" {
