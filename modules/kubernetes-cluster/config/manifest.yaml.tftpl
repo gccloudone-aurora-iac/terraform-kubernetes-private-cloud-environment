@@ -203,18 +203,14 @@ spec:
       nodeSelector:
         node.ssc-spc.gc.ca/purpose: system
       tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-        - key: node-role.kubernetes.io/etcd
+        - key: CriticalAddonsOnly
           operator: Exists
     node-feature-discovery:
       master:
         nodeSelector:
           node.ssc-spc.gc.ca/purpose: system
         tolerations:
-          - key: node-role.kubernetes.io/control-plane
-            operator: Exists
-          - key: node-role.kubernetes.io/etcd
+          - key: CriticalAddonsOnly
             operator: Exists
           - key: node.ssc-spc.gc.ca/purpose
             operator: Exists
@@ -222,9 +218,7 @@ spec:
         nodeSelector:
           node.ssc-spc.gc.ca/purpose: system
         tolerations:
-          - key: node-role.kubernetes.io/control-plane
-            operator: Exists
-          - key: node-role.kubernetes.io/etcd
+          - key: CriticalAddonsOnly
             operator: Exists
           - key: node.ssc-spc.gc.ca/purpose
             operator: Exists
