@@ -60,12 +60,18 @@ module "infrastructure" {
       "node.ssc-spc.gc.ca/use"     = "general"
       "node.ssc-spc.gc.ca/purpose" = "system"
     }
-    taints          = []
+    taints = [
+      {
+        key    = "CriticalAddonsOnly"
+        value  = "true"
+        effect = "NoSchedule"
+      }
+    ]
     security_groups = var.node_pools.system.security_groups
     volume_type     = var.node_pools.system.volume_type
     volume_size     = var.node_pools.system.volume_size
-    roles           = ["etcd", "control"]
-    network_id      = module.network_system.id
+    roles           = ["worker"]
+    network_id      = module.network_general.id
   }
 
   worker_pool = {

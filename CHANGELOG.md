@@ -11,6 +11,11 @@ cut automatically on merge to `main` from the release label applied to the pull 
 
 ### Breaking
 
+- The `system` pool becomes a worker pool for system components: labelled
+  `node.ssc-spc.gc.ca/purpose=system`, tainted `CriticalAddonsOnly=true:NoSchedule`, on the
+  general network; etcd and the control plane run only on `control-plane`. On an existing
+  cluster, apply the release that added `control-plane` first and wait until its node has
+  joined etcd: this release replaces the old system nodes.
 - Removed the unused input `network_name` (and its data source). Callers must stop passing it.
 - Cilium always runs in kube-proxy replacement mode (kube-proxy disabled). Existing clusters
   switch on their next apply, which restarts Cilium on every node.
