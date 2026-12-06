@@ -31,7 +31,7 @@ run "preserve_defaults" {
   }
 
   assert {
-    condition     = length(var.node_pools.gpu) == 0 && length(module.infrastructure.machine_pools) == 3
+    condition     = length(var.node_pools.gpu) == 0 && length(module.infrastructure.machine_pools) == 4
     error_message = "No GPU pool may be planned by default."
   }
 
@@ -117,8 +117,8 @@ run "enable_gpu_pools" {
     error_message = "Each GPU map entry must plan a pool named gpu-<key> (underscores as hyphens) that uses the GPU cloud-init."
   }
   assert {
-    condition     = length(module.infrastructure.machine_pools) == 5
-    error_message = "GPU pools must be added alongside the system, general and gateway pools."
+    condition     = length(module.infrastructure.machine_pools) == 6
+    error_message = "GPU pools must be added alongside the control-plane, system, general and gateway pools."
   }
 }
 run "reject_invalid_gpu_pool_key" {
@@ -135,11 +135,11 @@ run "reject_fractional_gpu_count" {
   }
   expect_failures = [var.node_pools]
 }
-run "reject_missing_system_node" {
+run "reject_missing_control_plane_node" {
   command = plan
 
   variables {
-    node_pools = { system = { count = 0 } }
+    node_pools = { control_plane = { count = 0 } }
   }
 
   expect_failures = [var.node_pools]

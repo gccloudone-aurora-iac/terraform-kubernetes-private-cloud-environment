@@ -171,6 +171,32 @@ variable "control_pool" {
   default = {}
 }
 
+variable "system_pool" {
+  description = "Configuration for the system pool (worker nodes for system components)."
+
+  type = object({
+    name    = optional(string, "system")
+    flavour = optional(string, "g4v-16")
+    count   = optional(number, 1)
+    labels  = optional(map(string))
+    taints = optional(list(object({
+      key    = string
+      value  = string
+      effect = optional(string, "NoExecute")
+    })), [])
+    security_groups = optional(list(string), ["default"])
+    volume_type     = optional(string, "performance")
+    volume_size     = optional(number, 60)
+    roles           = optional(list(string), ["worker"])
+    image_name      = optional(string)
+    user_data       = optional(string)
+    network_id      = optional(string)
+    gpu             = optional(bool, false)
+  })
+
+  default = {}
+}
+
 variable "worker_pool" {
   description = "Configuration for the worker pool."
 

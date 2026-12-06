@@ -21,6 +21,9 @@ cut automatically on merge to `main` from the release label applied to the pull 
 
 ### Added
 
+- `control-plane` pool (`node_pools.control_plane`, default 1 × `g4v-16`): etcd and the
+  control plane, on the system network. The `system` pool also stays etcd/control-plane for
+  now, so an existing cluster gains etcd members; a later release makes `system` a worker pool.
 - Optional GPU pools: `node_pools.gpu` is a map keyed by GPU type, one pool per entry named
   `gpu-<key>` (underscores become hyphens, e.g. `rtx_a4000` → `gpu-rtx-a4000`). `flavour` is
   required; disk defaults to 200 GB. Every GPU pool is tainted
