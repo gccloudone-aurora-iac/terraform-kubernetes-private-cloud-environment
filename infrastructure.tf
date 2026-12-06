@@ -37,6 +37,22 @@ module "infrastructure" {
   gcsa_password               = var.gcsa_password
 
   control_pool = {
+    name    = "control-plane"
+    flavour = var.node_pools.control_plane.flavour
+    count   = var.node_pools.control_plane.count
+    labels = {
+      "node.ssc-spc.gc.ca/use"     = "general"
+      "node.ssc-spc.gc.ca/purpose" = "control-plane"
+    }
+    taints          = []
+    security_groups = var.node_pools.control_plane.security_groups
+    volume_type     = var.node_pools.control_plane.volume_type
+    volume_size     = var.node_pools.control_plane.volume_size
+    roles           = ["etcd", "control"]
+    network_id      = module.network_system.id
+  }
+
+  system_pool = {
     name    = "system"
     flavour = var.node_pools.system.flavour
     count   = var.node_pools.system.count

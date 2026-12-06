@@ -116,6 +116,13 @@ variable "image_name" {
 variable "node_pools" {
   description = "Sizing and security groups for each node pool. Names, roles, labels, taints, and network assignments remain module-managed."
   type = object({
+    control_plane = optional(object({
+      count           = optional(number, 1)
+      flavour         = optional(string, "g4v-16")
+      volume_size     = optional(number, 60)
+      volume_type     = optional(string, "performance")
+      security_groups = optional(list(string), ["default"])
+    }), {})
     system = optional(object({
       count           = optional(number, 1)
       flavour         = optional(string, "g4v-16")
@@ -152,16 +159,16 @@ variable "node_pools" {
   nullable = false
 
   validation {
-    condition = var.node_pools.system.count >= 1 && alltrue([
-      for pool in concat([var.node_pools.system, var.node_pools.general, var.node_pools.gateway], values(var.node_pools.gpu)) :
+    condition = var.node_pools.control_plane.count >= 1 && alltrue([
+      for pool in concat([var.node_pools.control_plane, var.node_pools.system, var.node_pools.general, var.node_pools.gateway], values(var.node_pools.gpu)) :
       pool.count >= 0 && floor(pool.count) == pool.count
     ])
-    error_message = "Node counts must be non-negative integers, with at least one system node."
+    error_message = "Node counts must be non-negative integers, with at least one control-plane node."
   }
 
   validation {
     condition = alltrue([
-      for pool in concat([var.node_pools.system, var.node_pools.general, var.node_pools.gateway], values(var.node_pools.gpu)) :
+      for pool in concat([var.node_pools.control_plane, var.node_pools.system, var.node_pools.general, var.node_pools.gateway], values(var.node_pools.gpu)) :
       pool.volume_size > 0 && floor(pool.volume_size) == pool.volume_size
     ])
     error_message = "Node boot volume sizes must be positive integers in GiB."
