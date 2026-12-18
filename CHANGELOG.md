@@ -50,6 +50,9 @@ cut automatically on merge to `main` from the release label applied to the pull 
 
 ### Fixed
 
+- LoadBalancer Services: OCCM sets `manage-security-groups: true`, opening each Service's
+  NodePorts to its Octavia load balancer. The `default` group dropped Octavia's traffic, so
+  every member was `ERROR`.
 - GPU pools roll delete-first, so a single-GPU pool can be replaced.
 - GPU cloud-init starts with `#cloud-config`.
 

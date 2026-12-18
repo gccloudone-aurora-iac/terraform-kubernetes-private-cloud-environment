@@ -60,6 +60,8 @@ spec:
         enabled: true
         network-id: ${jsonencode(network_id)}
         create-monitor: true
+        # Opens each LoadBalancer Service's NodePorts to Octavia; the nodes' groups don't.
+        manage-security-groups: true
         internal-lb: false
         lb-provider: amphorav2
       metadata:
